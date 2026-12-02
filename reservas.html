@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    btn.textContent=alta?'Apuntarme':baja?'Solicitar baja':'Avisar que he entregado el dinero';
  }
  modo.addEventListener('change',syncModo);
- const backendUrl='https://script.google.com/macros/s/AKfycbwYTLRvtvLNqSmM-QXf03jiQb03YKviQFUGaPNAhDvIgWWf6DTnROv3_7VbVziRNieg/exec';
+ const backendUrl='https://script.google.com/macros/s/AKfycbz8qDzRRFtOuu_i6fZz4ZoiFGaAvsyGvW7To2knkdDs8NUGachgB_DQBm0_ryvYyHkVEg/exec';
  const form=document.getElementById('resForm'),btn=document.getElementById('resSubmit'),msg=document.getElementById('resMessage');
  if(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(backendUrl)){
   form.action=backendUrl;btn.disabled=false;msg.textContent='Completa los datos y pulsa Apuntarme.';
@@ -136,7 +136,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(!e.data||e.data.tipo!=='reserva-bartolome-flores')return;
    confirmacionRecibida=true;envioPendiente=false;
    if(e.data.ok){form.reset();sync();syncModo()}
-   msg.textContent=e.data.mensaje||(e.data.ok?'Inscripción registrada.':'No ha sido posible guardar la inscripción.');
+   msg.textContent=e.data.ok?'✅ Solicitud enviada y registrada correctamente. '+(e.data.mensaje||''):(e.data.mensaje||'No ha sido posible guardar la solicitud.');
    btn.disabled=false;
  });
 });
