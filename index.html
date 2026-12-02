@@ -287,7 +287,7 @@ if(/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(RESER
 }
 let resEnvioPendiente=false,resConfirmacionRecibida=false;
 const resIframe=document.getElementById('resTransport');
-resIframe.addEventListener('load',()=>{if(resEnvioPendiente&&!resConfirmacionRecibida)resMsg.textContent='Solicitud procesada por el servicio. Si no recibes confirmación definitiva, consulta con dirección antes de repetirla.';});
+resIframe.addEventListener('load',()=>{if(resEnvioPendiente&&!resConfirmacionRecibida)resMsg.textContent='Esperando confirmación del registro. No repitas la solicitud mientras se comprueba.';});
 resForm.addEventListener('submit',ev=>{
  if(resSubmit.disabled||!RESERVAS_BACKEND_URL){ev.preventDefault();return;}
  if(resNombreSelect.value==='__otro__'&&!resOtroNombre.value.trim()){ev.preventDefault();resOtroNombre.reportValidity();return;}
