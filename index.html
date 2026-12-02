@@ -279,7 +279,7 @@ function cambiarModoReserva(){
 resModo.addEventListener('change',cambiarModoReserva);
 cambiarModoReserva();
 /* URL del servicio Apps Script a publicar (no es Google Forms). */
-const RESERVAS_BACKEND_URL='https://script.google.com/macros/s/AKfycbwYTLRvtvLNqSmM-QXf03jiQb03YKviQFUGaPNAhDvIgWWf6DTnROv3_7VbVziRNieg/exec';
+const RESERVAS_BACKEND_URL='https://script.google.com/macros/s/AKfycbz8qDzRRFtOuu_i6fZz4ZoiFGaAvsyGvW7To2knkdDs8NUGachgB_DQBm0_ryvYyHkVEg/exec';
 const resForm=document.getElementById('resForm'),resSubmit=document.getElementById('resSubmit'),resMsg=document.getElementById('resMessage');
 if(/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(RESERVAS_BACKEND_URL)){
  resForm.action=RESERVAS_BACKEND_URL;resSubmit.disabled=false;
