@@ -93,13 +93,15 @@ async function cargarPapeleta() {
   el('bases').hidden = false;
   if (datos.cerrado) return mensaje('La votación está cerrada.');
   if (datos.pendiente) return mensaje('La votación todavía no está abierta.');
+  const candidaturas = datos.nombres.map((nombre, indice) => ({nombre, indice}))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   const campos = datos.categorias.map((categoria, i) => {
     const grupo = document.createElement('div');
     grupo.className = 'categoria';
     const label = elemento('label', 'Selecciona un compañero o compañera');
     const select = document.createElement('select');
     if (datos.permiteAbstencion) select.append(new Option('En blanco', '-1', true, true));
-    datos.nombres.forEach((nombre, i) => select.append(new Option(nombre, i)));
+    candidaturas.forEach(({nombre, indice}) => select.append(new Option(nombre, indice)));
     select.required = true;
     label.append(select);
     grupo.append(elemento('h3', categoria), elemento('p', datos.descripciones[i]), label);
