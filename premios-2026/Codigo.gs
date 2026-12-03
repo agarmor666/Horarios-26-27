@@ -1,4 +1,5 @@
 const PREMIOS = {
+  apertura: Date.parse('2026-12-04T00:00:00+01:00'),
   cierre: Date.parse('2026-12-15T00:00:00+01:00'),
   nombres: [
   "Alconchel Vázquez, Carlos",
@@ -42,17 +43,66 @@ const PREMIOS = {
   "Velázquez Peramos, María de la Cabeza",
   "Yanguez López-Cano, Rafael"
 ],
-  categorias: [],
-  bases: [],
-  permiteAbstencion: null
+  categorias: [
+  "Sonrisa Permanente",
+  "Paciencia Infinita",
+  "Alma de la Fiesta",
+  "Salvavidas",
+  "Reloj Suizo",
+  "Creatividad sin Límites",
+  "Wikipedia del Cole",
+  "Estilazo",
+  "Duracell",
+  "Soluciones Mágicas",
+  "Abrazo del Claustro",
+  "Diplomacia",
+  "FBI",
+  "Modo Zen",
+  "Club de la Comedia",
+  "Corazón del Bartolomé",
+  "¿Eso estaba en el correo?"
+],
+  descripciones: [
+  "A quien siempre está de buen humor.",
+  "A quien nunca pierde los nervios.",
+  "A quien anima cualquier celebración.",
+  "A quien siempre está dispuesto a ayudar.",
+  "A la persona más puntual.",
+  "A quien siempre tiene ideas originales.",
+  "A quien mejor conoce el funcionamiento del colegio.",
+  "A quien tiene el mejor estilo.",
+  "A quien nunca se le acaban las pilas.",
+  "A quien resuelve cualquier imprevisto.",
+  "A la persona más cercana y cariñosa.",
+  "A quien siempre consigue poner paz.",
+  "A quien se entera de todo, incluso antes que el equipo directivo.",
+  "A quien, aunque el colegio esté patas arriba, mantiene una tranquilidad envidiable.",
+  "A quien convierte cualquier momento de la jornada escolar en motivo de risa.",
+  "A quien, con su compañerismo, cercanía y calidad humana, representa los valores del colegio y hace que venir a trabajar sea un poquito mejor.",
+  "A quien nunca se entera de las comunicaciones."
+],
+  bases: [
+  "Podrá participar todo el profesorado del centro, incluida la orientadora.",
+  "La participación será voluntaria y la votación anónima.",
+  "Cada participante podrá cumplimentar el formulario una sola vez.",
+  "Se podrá votar a una persona por cada una de las 17 categorías.",
+  "No estará permitido votarse a uno mismo.",
+  "No será obligatorio votar en todas las categorías.",
+  "Resultará ganadora la persona que obtenga el mayor número de votos en cada categoría. Una misma persona podrá recibir varios premios.",
+  "En caso de empate, todas las personas que hayan obtenido el mayor número de votos recibirán el premio y su correspondiente diploma.",
+  "El plazo de votación finalizará el lunes 14 de diciembre a las 23:59 horas.",
+  "Los resultados permanecerán en secreto hasta la entrega de premios, que tendrá lugar durante la comida de Navidad del viernes 18 de diciembre."
+],
+  permiteAbstencion: true
 };
 
 function doGet(e) {
   const page = HtmlService.createTemplateFromFile('Premios');
   page.admin = e.parameter.vista === 'direccion';
-  page.adminUrl = ScriptApp.getService().getUrl() + '?vista=direccion';
-  return page.evaluate().setTitle('I Premios Bartolomé Flores 2026')
+  const salida = page.evaluate().setTitle('I Premios Bartolomé Flores 2026')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  if (!page.admin) salida.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  return salida;
 }
 
 function listo_() {
@@ -88,9 +138,11 @@ function datosPremios() {
   const configurado = listo_() && Boolean(PropertiesService.getScriptProperties().getProperty('HOJA_PREMIOS'));
   return {
     configurado,
+    pendiente: Date.now() < PREMIOS.apertura,
     cerrado: Date.now() >= PREMIOS.cierre,
     nombres: configurado ? PREMIOS.nombres : [],
     categorias: configurado ? PREMIOS.categorias : [],
+    descripciones: configurado ? PREMIOS.descripciones : [],
     bases: configurado ? PREMIOS.bases : [],
     permiteAbstencion: PREMIOS.permiteAbstencion
   };
@@ -135,6 +187,7 @@ function aplicarPapeleta_(estado, huella, votos, admiteBlancos, total) {
 function registrarPremios(code, votos) {
   return conBloqueo_(() => {
     if (!listo_()) throw new Error('La votación aún no está configurada.');
+    if (Date.now() < PREMIOS.apertura) throw new Error('La votación se abre el 4 de diciembre.');
     if (Date.now() >= PREMIOS.cierre) throw new Error('La votación está cerrada.');
     const token = normalizarCodigo_(code);
     const sheet = hoja_();
@@ -157,6 +210,7 @@ function calcularResultados_(estado, categorias, nombres) {
     const maximo = Math.max(...votos);
     return {
       categoria,
+      descripcion: PREMIOS.descripciones[i] || '',
       total: votos.reduce((suma, n) => suma + n, 0),
       ganadores: maximo ? nombres.filter((_, n) => votos[n] === maximo) : [],
       votosGanadores: maximo
