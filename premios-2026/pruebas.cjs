@@ -7,8 +7,11 @@ vm.runInNewContext(codigo + `
   assert.equal(new Set(PREMIOS.nombres).size, 40);
   assert.ok(PREMIOS.nombres.includes('García Plaza, Ana Isabel'));
   assert.equal(new Date(PREMIOS.cierre).toISOString(), '2026-12-14T23:00:00.000Z');
-  assert.equal(listo_(), false);
-  assert.throws(() => registrarPremios('irrelevante', []), /aún no está configurada/);
+  assert.equal(listo_(), true);
+  assert.equal(PREMIOS.descripciones.length, 17);
+  assert.ok(PREMIOS.bases[4].includes('votarse a uno mismo'));
+  Date.now = () => PREMIOS.apertura - 1;
+  assert.throws(() => registrarPremios('irrelevante', []), /abre el 4/);
   const estado = {usados: [], recuento: [Array(17).fill(0), Array(17).fill(0)]};
   const votos1 = [0, ...Array(16).fill(-1)];
   const votos2 = [1, ...Array(16).fill(-1)];
