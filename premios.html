@@ -6,31 +6,21 @@
 <title>I Premios Bartolomé Flores 2026</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#100f0e;color:#f5eee2;font:1rem/1.6 system-ui,sans-serif}
-main{width:min(1100px,100%);margin:auto;text-align:center;padding:0 12px 16px}
-h1{font:2rem Georgia,serif;color:#f7d48e}a{color:#f7d48e}
-iframe{width:100%;height:calc(100dvh - 60px);min-height:320px;border:0}
-[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;color:#f5eee2;background:radial-gradient(ellipse at 50% 12%,#3d2c19,#100f0e 67%);font:1rem/1.6 system-ui,sans-serif}
+main{width:min(720px,100%);text-align:center;border-block:1px solid #735731;padding:clamp(34px,8vw,72px) 12px}
+h1{font:normal clamp(2.5rem,9vw,5.25rem)/1.02 Georgia,serif;color:#f7d48e;margin:.35em 0}
+.centro{color:#e4c487;text-transform:uppercase;letter-spacing:.13em;font-size:.78rem}
+a{display:inline-block;background:#e8c479;color:#211605;border-radius:6px;padding:.7em 1.15em;font-weight:650;text-decoration:none}
+a:focus-visible{outline:2px solid #fff4c9;outline-offset:4px}a:hover{background:#f9dd9f}
 </style>
 </head>
 <body>
 <main>
-<h1 id="titulo">I Premios Bartolomé Flores 2026</h1>
-<p id="estado" role="status">La votación se está preparando.</p>
-<p id="acceso" hidden><a id="directo" target="_blank" rel="noopener">Acceder con la cuenta del colegio</a></p>
-<iframe id="papeleta" title="Votación de los I Premios Bartolomé Flores 2026" referrerpolicy="no-referrer" hidden></iframe>
+<p class="centro">CEIP Bartolomé Flores · Mojácar</p>
+<h1>I Premios<br>Bartolomé Flores</h1>
+<p>2026 · 17 categorías</p>
+<p>Votación del 4 al 14 de diciembre a las 23:59, hora peninsular.<br>Gala y entrega de premios el viernes 18 de diciembre.</p>
+<p><a href="https://script.google.com/a/macros/bartolomeflores.com/s/AKfycby9MuLe-hHI_840d2_DbY5uIyL0PoXQhz_im3a5Y236eRijgSsguUDGZuRogwqP03Ug/exec">Acceder con la cuenta del colegio</a></p>
 </main>
-<script>
-const aplicacion = 'https://script.google.com/a/macros/bartolomeflores.com/s/AKfycby9MuLe-hHI_840d2_DbY5uIyL0PoXQhz_im3a5Y236eRijgSsguUDGZuRogwqP03Ug/exec';
-if (/^https:\/\/script\.google\.com\/a\/macros\/bartolomeflores\.com\/s\/[\w-]+\/exec$/.test(aplicacion)) {
-  const papeleta = document.getElementById('papeleta');
-  document.getElementById('directo').href = aplicacion;
-  document.getElementById('titulo').hidden = true;
-  document.getElementById('estado').hidden = true;
-  document.getElementById('acceso').hidden = false;
-  papeleta.src = aplicacion;
-  papeleta.hidden = false;
-}
-</script>
 </body>
 </html>
