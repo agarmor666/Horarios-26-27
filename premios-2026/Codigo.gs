@@ -1,5 +1,5 @@
 const PREMIOS = {
-  apertura: Date.parse('2026-12-04T00:00:00+01:00'),
+  apertura: Date.parse('2026-12-03T00:00:00+01:00'),
   cierre: Date.parse('2026-12-15T00:00:00+01:00'),
   nombres: [
   "Alconchel Vázquez, Carlos",
@@ -183,7 +183,7 @@ function aplicarPapeleta_(estado, huella, votos, admiteBlancos, total) {
 function registrarPremios(navegador, votos) {
   return conBloqueo_(() => {
     if (!listo_()) throw new Error('La votación aún no está configurada.');
-    if (Date.now() < PREMIOS.apertura) throw new Error('La votación se abre el 4 de diciembre.');
+    if (Date.now() < PREMIOS.apertura) throw new Error('La votación todavía no está abierta.');
     if (Date.now() >= PREMIOS.cierre) throw new Error('La votación está cerrada.');
     if (typeof navegador !== 'string' || !/^[0-9a-f]{32}$/.test(navegador))
       throw new Error('No se pudo identificar esta sesión de votación.');
