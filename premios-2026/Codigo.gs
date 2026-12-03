@@ -1,6 +1,6 @@
 const PREMIOS = {
   apertura: Date.parse('2026-12-03T00:00:00+01:00'),
-  cierre: Date.parse('2026-12-15T00:00:00+01:00'),
+  cierre: Date.parse('2026-12-14T23:59:59.999+01:00') + 1,
   nombres: [
   "Alconchel Vázquez, Carlos",
   "Arévalo Molina, Francisco José",
