@@ -11,7 +11,7 @@ vm.runInNewContext(codigo + `
   assert.equal(PREMIOS.descripciones.length, 17);
   assert.ok(PREMIOS.bases[4].includes('votarse a uno mismo'));
   Date.now = () => PREMIOS.apertura - 1;
-  assert.throws(() => registrarPremios('irrelevante', []), /abre el 4/);
+  assert.throws(() => registrarPremios('irrelevante', []), /todavía no está abierta/);
   const estado = {usados: [], recuento: [Array(17).fill(0), Array(17).fill(0)]};
   const votos1 = [0, ...Array(16).fill(-1)];
   const votos2 = [1, ...Array(16).fill(-1)];
