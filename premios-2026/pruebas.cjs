@@ -35,3 +35,61 @@ vm.runInNewContext(codigo + `
   assert.throws(() => registrarPremios('irrelevante', []), /cerrada/);
 `, {assert, LockService: {getScriptLock: () => ({waitLock() {}, releaseLock() {}})}});
 console.log('Pruebas de censo, configuración, validación, duplicados, empate y cierre superadas.');
+
+const validCodes = ['a'.repeat(32), 'b'.repeat(32)];
+const admin = 'c'.repeat(32);
+let votosGuardados = JSON.stringify({usados: [], recuento: Array.from({length: 40}, () => Array(17).fill(0))});
+let bloqueo = false;
+const celda = {
+  getValue: () => votosGuardados,
+  setValue: value => {
+    assert.equal(bloqueo, true);
+    votosGuardados = value;
+  }
+};
+const hoja = {
+  getUrl: () => 'https://example.test/hoja-privada',
+  getSheetByName: nombre => ({
+    getRange: rango => nombre === 'Recuento privado' ? celda : {
+      getDisplayValues: () => validCodes.map(code => [code]),
+      getDisplayValue: () => {
+        assert.equal(rango, 'A2');
+        return admin;
+      }
+    }
+  })
+};
+vm.runInNewContext(codigo + `
+  Date.now = () => PREMIOS.apertura;
+  assert.equal(datosPremios().nombres.length, 40);
+  assert.throws(() => registrarPremios('codigo-incorrecto', []), /código de votación válido/);
+  const a = [0, ...Array(16).fill(-1)];
+  const b = [1, ...Array(16).fill(-1)];
+  assert.equal(registrarPremios(validCodes[0], a).guardado, true);
+  assert.equal(registrarPremios(validCodes[0], b).guardado, false);
+  assert.equal(registrarPremios(validCodes[1], b).guardado, true);
+  assert.throws(() => resultadosPremios(validCodes[0]), /clave de Dirección/);
+  assert.equal(resultadosPremios(admin).participaciones, 2);
+  assert.equal(resultadosPremios(admin).resultados.length, 0);
+  Date.now = () => PREMIOS.cierre;
+  assert.throws(() => registrarPremios(validCodes[0], a), /cerrada/);
+  const final = resultadosPremios(admin);
+  assert.equal(final.resultados.length, 17);
+  assert.equal(final.resultados[0].ganadores.length, 2);
+  assert.equal(final.resultados[1].ganadores.length, 0);
+`, {
+  assert, validCodes, admin,
+  LockService: {getScriptLock: () => ({
+    waitLock() { assert.equal(bloqueo, false); bloqueo = true; },
+    releaseLock() { bloqueo = false; }
+  })},
+  PropertiesService: {getScriptProperties: () => ({getProperty: () => 'hoja-simulada'})},
+  SpreadsheetApp: {openById: () => hoja, flush: () => assert.equal(bloqueo, true)},
+  Utilities: {
+    DigestAlgorithm: {SHA_256: 'sha256'},
+    computeDigest: (alg, token) => require('node:crypto').createHash(alg).update(token).digest(),
+    base64EncodeWebSafe: buffer => buffer.toString('base64url')
+  }
+});
+assert.ok(!validCodes.some(code => votosGuardados.includes(code)));
+console.log('Prueba de integración superada con Google Sheets simulado.');
