@@ -62,7 +62,7 @@ const hoja = {
 vm.runInNewContext(codigo + `
   Date.now = () => PREMIOS.apertura;
   assert.equal(datosPremios().nombres.length, 40);
-  assert.throws(() => registrarPremios('codigo-incorrecto', []), /código de votación válido/);
+  assert.throws(() => registrarPremios('codigo-incorrecto', []), /identificar esta sesión/);
   const a = [0, ...Array(16).fill(-1)];
   const b = [1, ...Array(16).fill(-1)];
   assert.equal(registrarPremios(validCodes[0], a).guardado, true);
