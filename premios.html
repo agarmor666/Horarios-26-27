@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I Premios Bartolomé Flores 2026</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100f0e;color:#f5eee2;font:1rem/1.6 system-ui,sans-serif}
+main{width:min(1100px,100%);margin:auto;text-align:center;padding:0 12px 16px}
+h1{font:2rem Georgia,serif;color:#f7d48e}a{color:#f7d48e}
+iframe{width:100%;height:calc(100dvh - 60px);min-height:320px;border:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1 id="titulo">I Premios Bartolomé Flores 2026</h1>
+<p id="estado" role="status">La votación se está preparando.</p>
+<p id="acceso" hidden><a id="directo" target="_blank" rel="noopener">Abrir la votación en otra pestaña</a></p>
+<iframe id="papeleta" title="Votación de los I Premios Bartolomé Flores 2026" referrerpolicy="no-referrer" hidden></iframe>
+</main>
+<script>
+const aplicacion = '';
+if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(aplicacion)) {
+  const papeleta = document.getElementById('papeleta');
+  document.getElementById('directo').href = aplicacion;
+  document.getElementById('titulo').hidden = true;
+  document.getElementById('estado').hidden = true;
+  document.getElementById('acceso').hidden = false;
+  papeleta.src = aplicacion;
+  papeleta.hidden = false;
+}
+</script>
+</body>
+</html>
