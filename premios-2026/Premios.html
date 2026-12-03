@@ -7,6 +7,7 @@
 main{width:min(920px,94%);margin:auto;padding:0 12px 64px}header{text-align:center;padding:56px 10px 38px;border-bottom:1px solid #695335;background:radial-gradient(ellipse at top,#352817,transparent 70%)}
 h1,h2,h3{font-family:Georgia,serif;font-weight:normal;line-height:1.15}h1{font-size:clamp(2.6rem,9vw,5.4rem);margin:.2em 0;color:#f7d48e}h2{font-size:2rem;color:#f4d395}h3{font-size:1.45rem}
 .centro{letter-spacing:.13em;text-transform:uppercase;color:#e3c484;font-size:.78rem}
+.categoria{margin:0;padding:16px 0;border-bottom:1px solid #514029}.categoria h3{margin:0 0 6px}.categoria p{margin:0 0 12px}.confirmar{display:flex;align-items:flex-start;gap:12px}.confirmar input{width:auto;margin-top:8px}
 section,details,form{margin-top:22px;padding:clamp(16px,4vw,30px);border:1px solid #514029;background:#1a1713;border-radius:12px}
 form{display:grid;gap:15px}label{display:grid;gap:6px;color:#f4e3bf}input,select,button{font:inherit;padding:10px 13px;border:1px solid #a48b56;border-radius:6px}
 input,select{background:#12100e;color:#fff4db;min-width:0;width:100%}button{color:#211605;background:#e8c479;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:default}
@@ -34,7 +35,7 @@ a{color:#f4d395}summary{cursor:pointer}nav{display:flex;flex-wrap:wrap;gap:10px;
 <a id="hoja" target="_blank" rel="noopener">Abrir hoja privada</a>
 <nav id="acciones" hidden><button id="verGala">Presentación de la gala</button><button id="imprimir">Imprimir diplomas o guardar PDF</button></nav>
 <ol id="resultados"></ol></section>
-<section id="gala" hidden><p id="posicion"></p><h2 id="categoria"></h2><p id="premiados"></p>
+<section id="gala" hidden><p id="posicion"></p><h2 id="categoria"></h2><p id="descripcionGala"></p><p id="premiados" aria-live="polite"></p>
 <nav><button id="anterior">Anterior</button><button id="revelar">Revelar premio</button><button id="siguiente">Siguiente</button></nav></section>
 <div id="diplomas" hidden></div>
 <? } else { ?>
@@ -43,6 +44,7 @@ a{color:#f4d395}summary{cursor:pointer}nav{display:flex;flex-wrap:wrap;gap:10px;
 <form id="papeleta" hidden>
 <label>Código anónimo de un solo uso<input name="codigo" required autocomplete="off" spellcheck="false" maxlength="34"></label>
 <div id="categorias"></div>
+<label class="confirmar"><input type="checkbox" required>Confirmo que no me he votado a mí mismo/a.</label>
 <button>Enviar mi papeleta</button>
 </form>
 <? } ?>
@@ -74,16 +76,18 @@ async function cargarPapeleta() {
   el('listaBases').replaceChildren(...datos.bases.map(base => elemento('li', base)));
   el('bases').hidden = false;
   if (datos.cerrado) return mensaje('La votación está cerrada.');
-  const campos = datos.categorias.map(categoria => {
-    const label = elemento('label', categoria);
+  if (datos.pendiente) return mensaje('La votación se abre el viernes 4 de diciembre.');
+  const campos = datos.categorias.map((categoria, i) => {
+    const grupo = document.createElement('div');
+    grupo.className = 'categoria';
+    const label = elemento('label', 'Selecciona un compañero o compañera');
     const select = document.createElement('select');
-    select.append(new Option('Selecciona una persona', '', true, true));
-    select.options[0].disabled = true;
-    if (datos.permiteAbstencion) select.append(new Option('En blanco', -1));
+    if (datos.permiteAbstencion) select.append(new Option('En blanco', '-1', true, true));
     datos.nombres.forEach((nombre, i) => select.append(new Option(nombre, i)));
     select.required = true;
     label.append(select);
-    return label;
+    grupo.append(elemento('h3', categoria), elemento('p', datos.descripciones[i]), label);
+    return grupo;
   });
   const form = el('papeleta');
   el('categorias').style.display = 'grid';
@@ -95,6 +99,7 @@ async function cargarPapeleta() {
     event.preventDefault();
     bloquear(form, async () => {
       const votos = campos.map(label => Number(label.querySelector('select').value));
+      if (votos.every(voto => voto === -1)) throw new Error('Selecciona al menos una persona en alguna categoría.');
       const resultado = await ejecutar('registrarPremios', form.elements.codigo.value, votos);
       form.reset();
       form.hidden = true;
@@ -104,7 +109,8 @@ async function cargarPapeleta() {
 }
 
 function mostrarResultados(datos) {
-  const premios = datos.resultados;
+  const premios = [...datos.resultados].sort((a,b) =>
+    Number(a.categoria === 'Corazón del Bartolomé') - Number(b.categoria === 'Corazón del Bartolomé'));
   const descripcion = p => p.ganadores.length
     ? (p.ganadores.length > 1 ? 'Premio compartido · ' : '') + p.ganadores.join(' · ')
     : 'Sin votos';
@@ -120,7 +126,8 @@ function mostrarResultados(datos) {
     const card = document.createElement('article');
     card.append(elemento('p', 'CEIP Bartolomé Flores · Mojácar'),
       elemento('h2', 'Diploma · I Premios Bartolomé Flores 2026'),
-      elemento('h3', nombre), elemento('p', p.categoria),
+      elemento('p', 'El claustro concede a'), elemento('h3', nombre),
+      elemento('p', p.categoria), elemento('p', p.descripcion),
       elemento('p', p.ganadores.length > 1 ? 'Premio compartido · 18 de diciembre de 2026' : '18 de diciembre de 2026'));
     return card;
   }));
@@ -136,6 +143,7 @@ function mostrarResultados(datos) {
   function mostrarDiapositiva() {
     el('posicion').textContent = (indice + 1) + ' de ' + premios.length;
     el('categoria').textContent = premios[indice].categoria;
+    el('descripcionGala').textContent = premios[indice].descripcion;
     el('premiados').textContent = '';
     el('revelar').disabled = false;
     el('anterior').disabled = indice === 0;
