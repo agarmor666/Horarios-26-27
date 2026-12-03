@@ -88,8 +88,8 @@ const PREMIOS = {
   "Se podrá votar a una persona por cada una de las 17 categorías.",
   "No estará permitido votarse a uno mismo.",
   "No será obligatorio votar en todas las categorías.",
-  "Resultará ganadora la persona que obtenga el mayor número de votos en cada categoría. Una misma persona podrá recibir varios premios.",
-  "En caso de empate, todas las personas que hayan obtenido el mayor número de votos recibirán el premio y su correspondiente diploma.",
+  "Cada persona podrá ganar como máximo dos premios. Los premios se adjudicarán de mayor a menor número de votos. Si una persona ya ha ganado dos, se pasará a la siguiente candidatura con votos que aún pueda ganar. Si dos categorías tienen el mismo número de votos en la adjudicación, se seguirá el orden de la papeleta.",
+  "En caso de empate en el mayor número de votos entre candidaturas elegibles de una categoría, el premio será compartido. Cada persona recibirá un diploma y el premio contará para su máximo de dos.",
   "El plazo de votación finalizará el lunes 14 de diciembre a las 23:59 horas.",
   "Los resultados permanecerán en secreto hasta la entrega de premios, que tendrá lugar durante la comida de Navidad del viernes 18 de diciembre."
 ],
@@ -200,17 +200,36 @@ function registrarPremios(navegador, votos) {
 }
 
 function calcularResultados_(estado, categorias, nombres) {
-  return categorias.map((categoria, i) => {
-    const votos = estado.recuento.map(row => row[i]);
-    const maximo = Math.max(...votos);
-    return {
-      categoria,
-      descripcion: PREMIOS.descripciones[i] || '',
-      total: votos.reduce((suma, n) => suma + n, 0),
-      ganadores: maximo ? nombres.filter((_, n) => votos[n] === maximo) : [],
-      votosGanadores: maximo
-    };
+  const resultados = categorias.map((categoria, i) => ({
+    categoria,
+    descripcion: PREMIOS.descripciones[i] || '',
+    total: estado.recuento.reduce((suma, fila) => suma + fila[i], 0),
+    ganadores: [],
+    votosGanadores: 0
+  }));
+  const niveles = categorias.flatMap((_, categoria) => {
+    const porVotos = new Map();
+    estado.recuento.forEach((fila, persona) => {
+      const votos = fila[categoria];
+      if (votos === 0) return;
+      if (!porVotos.has(votos)) porVotos.set(votos, []);
+      porVotos.get(votos).push(persona);
+    });
+    return [...porVotos].map(([votos, personas]) => ({categoria, votos, personas}));
   });
+  // Un empate entre categorías usa el orden oficial de la papeleta.
+  niveles.sort((a, b) => b.votos - a.votos || a.categoria - b.categoria);
+  const premiosPorPersona = nombres.map(() => 0);
+  for (const {categoria, votos, personas} of niveles) {
+    const resultado = resultados[categoria];
+    if (resultado.ganadores.length) continue;
+    const elegibles = personas.filter(persona => premiosPorPersona[persona] < 2);
+    if (!elegibles.length) continue;
+    resultado.votosGanadores = votos;
+    resultado.ganadores = elegibles.map(persona => nombres[persona]);
+    elegibles.forEach(persona => { premiosPorPersona[persona]++; });
+  }
+  return resultados;
 }
 
 function verificarDireccion_() {
