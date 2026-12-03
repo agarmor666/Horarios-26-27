@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100f0e;color:#f5eee2;font:1rem/1.6 system-ui,sans-serif}
+main{width:min(920px,94%);margin:auto;padding:0 12px 64px}header{text-align:center;padding:56px 10px 38px;border-bottom:1px solid #695335;background:radial-gradient(ellipse at top,#352817,transparent 70%)}
+h1,h2,h3{font-family:Georgia,serif;font-weight:normal;line-height:1.15}h1{font-size:clamp(2.6rem,9vw,5.4rem);margin:.2em 0;color:#f7d48e}h2{font-size:2rem;color:#f4d395}h3{font-size:1.45rem}
+.centro{letter-spacing:.13em;text-transform:uppercase;color:#e3c484;font-size:.78rem}
+section,details,form{margin-top:22px;padding:clamp(16px,4vw,30px);border:1px solid #514029;background:#1a1713;border-radius:12px}
+form{display:grid;gap:15px}label{display:grid;gap:6px;color:#f4e3bf}input,select,button{font:inherit;padding:10px 13px;border:1px solid #a48b56;border-radius:6px}
+input,select{background:#12100e;color:#fff4db;min-width:0;width:100%}button{color:#211605;background:#e8c479;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:default}
+a{color:#f4d395}summary{cursor:pointer}nav{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#estado{min-height:1.6em;color:#f4d395}#gala{min-height:50vh;text-align:center;align-content:center}#gala h2{font-size:clamp(2rem,7vw,5rem)}
+#diplomas article{text-align:center;border:4px double #9b7234;margin:16px 0;padding:40px 20px}
+[hidden]{display:none!important}:focus-visible{outline:2px solid #fff4c9;outline-offset:3px}
+@media print{@page{size:A4 landscape;margin:15mm}body{background:white;color:#211605}header,form,#estado,#panel,#gala,summary,nav{display:none!important}main{width:100%;padding:0}#diplomas article{break-after:page;min-height:165mm;align-content:center}#diplomas article:last-child{break-after:auto}#diplomas h2{color:#694314}}
+</style>
+</head>
+<body>
+<header>
+<div class="centro">CEIP Bartolomé Flores · Mojácar</div>
+<h1>I Premios<br>Bartolomé Flores</h1>
+<p>2026 · Gala del viernes 18 de diciembre</p>
+</header>
+<main data-admin="<?= admin ? 'si' : 'no' ?>">
+<p id="estado" role="status" aria-live="polite"></p>
+<? if (admin) { ?>
+<form id="direccion">
+<label>Clave de Dirección<input name="clave" type="password" required autocomplete="off"></label>
+<button>Consultar participación y resultados</button>
+</form>
+<section id="panel" hidden><h2>Dirección</h2><p id="participaciones"></p>
+<a id="hoja" target="_blank" rel="noopener">Abrir hoja privada</a>
+<nav id="acciones" hidden><button id="verGala">Presentación de la gala</button><button id="imprimir">Imprimir diplomas o guardar PDF</button></nav>
+<ol id="resultados"></ol></section>
+<section id="gala" hidden><p id="posicion"></p><h2 id="categoria"></h2><p id="premiados"></p>
+<nav><button id="anterior">Anterior</button><button id="revelar">Revelar premio</button><button id="siguiente">Siguiente</button></nav></section>
+<div id="diplomas" hidden></div>
+<? } else { ?>
+<p>Cierre de la votación el lunes 14 de diciembre a las 23:59, hora peninsular española.</p>
+<details id="bases" hidden><summary>Bases de la votación</summary><ol id="listaBases"></ol></details>
+<form id="papeleta" hidden>
+<label>Código anónimo de un solo uso<input name="codigo" required autocomplete="off" spellcheck="false" maxlength="34"></label>
+<div id="categorias"></div>
+<button>Enviar mi papeleta</button>
+</form>
+<? } ?>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const estado = el('estado');
+const elemento = (tag, text) => {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+};
+const mensaje = text => { estado.textContent = text; };
+const error = e => mensaje(e.message || 'No se pudo completar la operación.');
+const ejecutar = (metodo, ...args) => new Promise((ok, fail) => {
+  google.script.run.withSuccessHandler(ok).withFailureHandler(fail)[metodo](...args);
+});
+const bloquear = async (form, accion) => {
+  const button = form.querySelector('button');
+  button.disabled = true;
+  mensaje('Un momento…');
+  try { await accion(); } catch (e) { error(e); }
+  finally { button.disabled = false; }
+};
+
+async function cargarPapeleta() {
+  const datos = await ejecutar('datosPremios');
+  if (!datos.configurado) return mensaje('La votación se está preparando.');
+  el('listaBases').replaceChildren(...datos.bases.map(base => elemento('li', base)));
+  el('bases').hidden = false;
+  if (datos.cerrado) return mensaje('La votación está cerrada.');
+  const campos = datos.categorias.map(categoria => {
+    const label = elemento('label', categoria);
+    const select = document.createElement('select');
+    select.append(new Option('Selecciona una persona', '', true, true));
+    select.options[0].disabled = true;
+    if (datos.permiteAbstencion) select.append(new Option('En blanco', -1));
+    datos.nombres.forEach((nombre, i) => select.append(new Option(nombre, i)));
+    select.required = true;
+    label.append(select);
+    return label;
+  });
+  const form = el('papeleta');
+  el('categorias').style.display = 'grid';
+  el('categorias').style.gap = '14px';
+  el('categorias').append(...campos);
+  form.hidden = false;
+  mensaje('');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    bloquear(form, async () => {
+      const votos = campos.map(label => Number(label.querySelector('select').value));
+      const resultado = await ejecutar('registrarPremios', form.elements.codigo.value, votos);
+      form.reset();
+      form.hidden = true;
+      mensaje(resultado.guardado ? 'Tu papeleta se ha registrado. Gracias por participar.' : 'Ya se registró una papeleta con este código.');
+    });
+  });
+}
+
+function mostrarResultados(datos) {
+  const premios = datos.resultados;
+  const descripcion = p => p.ganadores.length
+    ? (p.ganadores.length > 1 ? 'Premio compartido · ' : '') + p.ganadores.join(' · ')
+    : 'Sin votos';
+  el('participaciones').textContent = datos.participaciones + ' de ' + datos.censo + ' participaciones registradas. ' +
+    (datos.cerrado ? 'Votación cerrada.' : 'Los resultados se mostrarán al vencer el plazo.');
+  el('hoja').href = datos.urlHoja;
+  el('panel').hidden = false;
+  el('gala').hidden = true;
+  el('acciones').hidden = premios.length === 0;
+  el('resultados').replaceChildren(...premios.map(p => elemento('li',
+    p.categoria + ' · ' + descripcion(p) + ' (' + p.votosGanadores + ' de ' + p.total + ' votos válidos)')));
+  const diplomas = premios.flatMap(p => p.ganadores.map(nombre => {
+    const card = document.createElement('article');
+    card.append(elemento('p', 'CEIP Bartolomé Flores · Mojácar'),
+      elemento('h2', 'Diploma · I Premios Bartolomé Flores 2026'),
+      elemento('h3', nombre), elemento('p', p.categoria),
+      elemento('p', p.ganadores.length > 1 ? 'Premio compartido · 18 de diciembre de 2026' : '18 de diciembre de 2026'));
+    return card;
+  }));
+  el('diplomas').replaceChildren(...diplomas);
+  el('imprimir').disabled = diplomas.length === 0;
+  el('imprimir').onclick = () => {
+    el('diplomas').hidden = false;
+    window.print();
+    el('diplomas').hidden = true;
+  };
+
+  let indice = 0;
+  function mostrarDiapositiva() {
+    el('posicion').textContent = (indice + 1) + ' de ' + premios.length;
+    el('categoria').textContent = premios[indice].categoria;
+    el('premiados').textContent = '';
+    el('revelar').disabled = false;
+    el('anterior').disabled = indice === 0;
+    el('siguiente').disabled = indice === premios.length - 1;
+  }
+  el('verGala').onclick = () => {
+    el('gala').hidden = false;
+    mostrarDiapositiva();
+    el('gala').scrollIntoView();
+  };
+  el('anterior').onclick = () => { indice--; mostrarDiapositiva(); };
+  el('siguiente').onclick = () => { indice++; mostrarDiapositiva(); };
+  el('revelar').onclick = () => {
+    el('premiados').textContent = descripcion(premios[indice]);
+    el('revelar').disabled = true;
+  };
+}
+
+if (document.querySelector('main').dataset.admin === 'si') {
+  const form = el('direccion');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    el('panel').hidden = true;
+    el('gala').hidden = true;
+    bloquear(form, async () => {
+      mostrarResultados(await ejecutar('resultadosPremios', form.elements.clave.value));
+      form.reset();
+      mensaje('');
+    });
+  });
+} else {
+  mensaje('Cargando la votación…');
+  cargarPapeleta().catch(error);
+}
+</script>
+</body>
+</html>
