@@ -99,6 +99,7 @@ const PREMIOS = {
 function doGet(e) {
   const page = HtmlService.createTemplateFromFile('Premios');
   page.admin = e.parameter.vista === 'direccion';
+  if (page.admin) verificarDireccion_();
   return page.evaluate().setTitle('I Premios Bartolomé Flores 2026')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
@@ -165,7 +166,7 @@ function huella_(code) {
 }
 
 function normalizarCodigo_(code) {
-  return typeof code === 'string' ? code.trim().toLowerCase() : '';
+  return typeof code === 'string' ? code.trim().normalize('NFC').toLowerCase() : '';
 }
 
 function aplicarPapeleta_(estado, huella, votos, admiteBlancos, total) {
@@ -212,11 +213,18 @@ function calcularResultados_(estado, categorias, nombres) {
   });
 }
 
+function verificarDireccion_() {
+  const cuenta = Session.getActiveUser().getEmail();
+  if (!cuenta || cuenta !== Session.getEffectiveUser().getEmail())
+    throw new Error('Entra con la cuenta del colegio propietaria del panel de Dirección.');
+}
+
 function resultadosPremios(code) {
+  verificarDireccion_();
   const token = normalizarCodigo_(code);
   const sheet = hoja_();
   const clave = sheet.getSheetByName('Acceso privado').getRange('A2').getDisplayValue();
-  if (!/^[0-9a-f]{32}$/.test(token) || huella_(token) !== huella_(clave))
+  if (!token || token.length > 128 || huella_(token) !== huella_(normalizarCodigo_(clave)))
     throw new Error('La clave de Dirección no es válida.');
   const estado = JSON.parse(sheet.getSheetByName('Recuento privado').getRange('A1').getValue());
   const cerrado = Date.now() >= PREMIOS.cierre;
