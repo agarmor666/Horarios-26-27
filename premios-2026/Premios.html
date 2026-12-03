@@ -42,7 +42,7 @@ a{color:#f4d395}summary{cursor:pointer}nav{display:flex;flex-wrap:wrap;gap:10px;
 <p>Cierre de la votación el lunes 14 de diciembre a las 23:59, hora peninsular española.</p>
 <details id="bases" hidden><summary>Bases de la votación</summary><ol id="listaBases"></ol></details>
 <form id="papeleta" hidden>
-<label>Código anónimo de un solo uso<input name="codigo" required autocomplete="off" spellcheck="false" maxlength="34"></label>
+<p>Solo puedes votar una vez por premio. Elige a una persona por categoría o déjala en blanco. Envía todas tus elecciones juntas.</p>
 <div id="categorias"></div>
 <label class="confirmar"><input type="checkbox" required>Confirmo que no me he votado a mí mismo/a.</label>
 <button>Enviar mi papeleta</button>
@@ -69,6 +69,22 @@ const bloquear = async (form, accion) => {
   try { await accion(); } catch (e) { error(e); }
   finally { button.disabled = false; }
 };
+
+function identificarNavegador() {
+  const clave = 'premios-bartolome-flores-2026';
+  try {
+    let id = localStorage.getItem(clave);
+    if (!id || !/^[0-9a-f]{32}$/.test(id)) {
+      id = crypto.randomUUID().replace(/-/g, '');
+      localStorage.setItem(clave, id);
+      id = localStorage.getItem(clave);
+    }
+    if (!id) throw new Error();
+    return id;
+  } catch {
+    throw new Error('Para votar, permite el almacenamiento del navegador y vuelve a cargar la página.');
+  }
+}
 
 async function cargarPapeleta() {
   const datos = await ejecutar('datosPremios');
@@ -100,10 +116,10 @@ async function cargarPapeleta() {
     bloquear(form, async () => {
       const votos = campos.map(label => Number(label.querySelector('select').value));
       if (votos.every(voto => voto === -1)) throw new Error('Selecciona al menos una persona en alguna categoría.');
-      const resultado = await ejecutar('registrarPremios', form.elements.codigo.value, votos);
+      const resultado = await ejecutar('registrarPremios', identificarNavegador(), votos);
       form.reset();
       form.hidden = true;
-      mensaje(resultado.guardado ? 'Tu papeleta se ha registrado. Gracias por participar.' : 'Ya se registró una papeleta con este código.');
+      mensaje(resultado.guardado ? 'Tu papeleta se ha registrado. Gracias por participar.' : 'Ya se registró una papeleta desde este navegador.');
     });
   });
 }
@@ -114,7 +130,7 @@ function mostrarResultados(datos) {
   const descripcion = p => p.ganadores.length
     ? (p.ganadores.length > 1 ? 'Premio compartido · ' : '') + p.ganadores.join(' · ')
     : 'Sin votos';
-  el('participaciones').textContent = datos.participaciones + ' de ' + datos.censo + ' participaciones registradas. ' +
+  el('participaciones').textContent = datos.participaciones + ' participaciones registradas. ' +
     (datos.cerrado ? 'Votación cerrada.' : 'Los resultados se mostrarán al vencer el plazo.');
   el('hoja').href = datos.urlHoja;
   el('panel').hidden = false;
