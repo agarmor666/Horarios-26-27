@@ -92,7 +92,7 @@ async function cargarPapeleta() {
   el('listaBases').replaceChildren(...datos.bases.map(base => elemento('li', base)));
   el('bases').hidden = false;
   if (datos.cerrado) return mensaje('La votación está cerrada.');
-  if (datos.pendiente) return mensaje('La votación se abre el viernes 4 de diciembre.');
+  if (datos.pendiente) return mensaje('La votación todavía no está abierta.');
   const campos = datos.categorias.map((categoria, i) => {
     const grupo = document.createElement('div');
     grupo.className = 'categoria';
