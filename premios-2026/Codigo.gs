@@ -99,10 +99,8 @@ const PREMIOS = {
 function doGet(e) {
   const page = HtmlService.createTemplateFromFile('Premios');
   page.admin = e.parameter.vista === 'direccion';
-  const salida = page.evaluate().setTitle('I Premios Bartolomé Flores 2026')
+  return page.evaluate().setTitle('I Premios Bartolomé Flores 2026')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
-  if (!page.admin) salida.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-  return salida;
 }
 
 function listo_() {
@@ -122,12 +120,10 @@ function configurarPremios_() {
     sheet.getSheets()[0].setName('Recuento privado').getRange('A1')
       .setValue(JSON.stringify({usados: [], recuento: PREMIOS.nombres.map(() => Array(17).fill(0))}));
     const access = sheet.insertSheet('Acceso privado');
-    const codes = PREMIOS.nombres.map(() => Utilities.getUuid().replace(/-/g, ''));
-    access.getRange(1, 1, codes.length + 3, 1).setValues([
-      ['Clave de Dirección'], [Utilities.getUuid().replace(/-/g, '')], ['Códigos anónimos de un solo uso'],
-      ...codes.map(code => [code])
+    access.getRange('A2').setNumberFormat('@');
+    access.getRange('A1:A2').setValues([
+      ['Clave de Dirección'], [Utilities.getUuid().replace(/-/g, '')]
     ]);
-    access.getRange('A2:A43').setNumberFormat('@');
     SpreadsheetApp.flush();
     p.setProperty('HOJA_PREMIOS', sheet.getId());
     return sheet.getUrl();
@@ -184,19 +180,17 @@ function aplicarPapeleta_(estado, huella, votos, admiteBlancos, total) {
   return true;
 }
 
-function registrarPremios(code, votos) {
+function registrarPremios(navegador, votos) {
   return conBloqueo_(() => {
     if (!listo_()) throw new Error('La votación aún no está configurada.');
     if (Date.now() < PREMIOS.apertura) throw new Error('La votación se abre el 4 de diciembre.');
     if (Date.now() >= PREMIOS.cierre) throw new Error('La votación está cerrada.');
-    const token = normalizarCodigo_(code);
-    const sheet = hoja_();
-    const codigos = sheet.getSheetByName('Acceso privado').getRange(4, 1, PREMIOS.nombres.length, 1).getDisplayValues().flat();
-    if (!/^[0-9a-f]{32}$/.test(token) || !codigos.includes(token)) throw new Error('Introduce un código de votación válido.');
-    const celda = sheet.getSheetByName('Recuento privado').getRange('A1');
+    if (typeof navegador !== 'string' || !/^[0-9a-f]{32}$/.test(navegador))
+      throw new Error('No se pudo identificar esta sesión de votación.');
+    const celda = hoja_().getSheetByName('Recuento privado').getRange('A1');
     const estado = JSON.parse(celda.getValue());
     if (Date.now() >= PREMIOS.cierre) throw new Error('La votación está cerrada.');
-    if (!aplicarPapeleta_(estado, huella_(token), votos, PREMIOS.permiteAbstencion, PREMIOS.nombres.length))
+    if (!aplicarPapeleta_(estado, huella_(navegador), votos, PREMIOS.permiteAbstencion, PREMIOS.nombres.length))
       return { guardado: false };
     celda.setValue(JSON.stringify(estado));
     SpreadsheetApp.flush();
