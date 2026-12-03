@@ -41,7 +41,8 @@ const PREMIOS = {
   "Torres Molina, Juan Carlos",
   "Vedia Salinas, Carmen Cristina",
   "Velázquez Peramos, María de la Cabeza",
-  "Yanguez López-Cano, Rafael"
+  "Yanguez López-Cano, Rafael",
+  "Almela Tripiana, Mónica"
 ],
   categorias: [
   "Sonrisa Permanente",
@@ -191,12 +192,18 @@ function registrarPremios(navegador, votos) {
     const celda = hoja_().getSheetByName('Recuento privado').getRange('A1');
     const estado = JSON.parse(celda.getValue());
     if (Date.now() >= PREMIOS.cierre) throw new Error('La votación está cerrada.');
+    completarRecuento_(estado);
     if (!aplicarPapeleta_(estado, huella_(navegador), votos, PREMIOS.permiteAbstencion, PREMIOS.nombres.length))
       return { guardado: false };
     celda.setValue(JSON.stringify(estado));
     SpreadsheetApp.flush();
     return { guardado: true };
   });
+}
+
+function completarRecuento_(estado) {
+  while (estado.recuento.length < PREMIOS.nombres.length)
+    estado.recuento.push(Array(PREMIOS.categorias.length).fill(0));
 }
 
 function calcularResultados_(estado, categorias, nombres) {
@@ -246,6 +253,7 @@ function resultadosPremios(code) {
   if (!token || token.length > 128 || huella_(token) !== huella_(normalizarCodigo_(clave)))
     throw new Error('La clave de Dirección no es válida.');
   const estado = JSON.parse(sheet.getSheetByName('Recuento privado').getRange('A1').getValue());
+  completarRecuento_(estado);
   const cerrado = Date.now() >= PREMIOS.cierre;
   return { participaciones: estado.usados.length, censo: PREMIOS.nombres.length, cerrado,
     urlHoja: sheet.getUrl(),
