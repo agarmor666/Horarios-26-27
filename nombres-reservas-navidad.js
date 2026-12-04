@@ -1,4 +1,4 @@
-// Listado de reservas basado en las 41 candidaturas de I Premios Bartolomé Flores 2026, más Martínez Plaza, Anabel (Orientación).
+// Listado de reservas basado en candidaturas de I Premios Bartolomé Flores 2026, con corrección de nombre de la orientadora.
 // Los valores históricos se conservan para que las inscripciones y pagos anteriores coincidan con el mismo personal.
 const NOMBRES_RESERVAS_NAVIDAD = [
   [
@@ -50,10 +50,6 @@ const NOMBRES_RESERVAS_NAVIDAD = [
     "García Piñero Isabel Mª"
   ],
   [
-    "García Plaza, Ana Isabel",
-    "García Plaza, Ana Isabel"
-  ],
-  [
     "Garrido Morales, Antonio Jesús",
     "Garrido Morales Antonio J."
   ],
@@ -94,8 +90,8 @@ const NOMBRES_RESERVAS_NAVIDAD = [
     "Martínez Guerrero Isabel Mª"
   ],
   [
-    "Martínez Plaza, Anabel",
-    "Martínez Plaza, Anabel"
+    "Martínez Plaza, Ana Isabel",
+    "Martínez Plaza, Ana Isabel"
   ],
   [
     "Meroño Segura, Petronila",
