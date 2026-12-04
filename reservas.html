@@ -114,29 +114,17 @@ document.addEventListener('DOMContentLoaded',()=>{
  const iframeEnvio=document.querySelector('iframe[name="resTransport"]');
  iframeEnvio.addEventListener('load',()=>{
    if(envioPendiente&&!confirmacionRecibida){
-     msg.textContent='Solicitud procesada por el servicio de inscripciones. Si no ves confirmación definitiva, comprueba con dirección que figura en la lista antes de repetirla.';
+     msg.textContent='Esperando la confirmación del registro…';
    }
  });
- const NAV26_NO_ASISTO_AUTOMATICO=false; // Activar solo tras publicar el servicio Google Apps Script con la acción no_asisto.
 form.addEventListener('submit',e=>{
-   if(modo.value==='no_asisto'&&!NAV26_NO_ASISTO_AUTOMATICO){
-     e.preventDefault();
-     const nombre=select.value==='__otro__'?otro.value.trim():select.value;
-     if(!nombre){msg.textContent='Selecciona tu nombre antes de confirmar.';return;}
-     if(!window.confirm('Esta opción es SOLO para quien nunca se apuntó. Si ya tienes reserva, pulsa Cancelar y elige «Solicitar baja». ¿Confirmas que nunca te has inscrito?')){modo.value='baja';syncModo();msg.textContent='Para anular una reserva ya realizada debes solicitar la baja, no marcar «No puedo asistir».';return;}
-     const subject='Comida de Navidad 2026 · No puedo asistir';
-     const body='Hola, confirmo que no asistiré a la comida de Navidad del 18 de diciembre.\n\nNombre: '+nombre+'\n\nGracias.';
-     msg.textContent='Se abrirá tu correo con el aviso preparado. Pulsa Enviar en el correo para comunicarlo a dirección. Esta acción no modifica una inscripción previa.';
-     window.location.href='mailto:antoniogarrido@bartolomeflores.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-     return;
-   }
    if(btn.disabled||!backendUrl){e.preventDefault();return;}
    if(modo.value==='baja'){
      let h=form.querySelector('input[name="detalleBaja"]');
      if(!h){h=document.createElement('input');h.type='hidden';h.name='detalleBaja';form.appendChild(h)}
      h.value=motivo.value;
    }
-   envioPendiente=true;confirmacionRecibida=false;btn.disabled=true;msg.textContent='Enviando inscripción…';
+   envioPendiente=true;confirmacionRecibida=false;btn.disabled=true;msg.textContent='Guardando tu respuesta…';
    setTimeout(()=>{
      if(envioPendiente&&!confirmacionRecibida){
        msg.textContent='La solicitud se ha enviado, pero este navegador no puede verificar la confirmación. Consulta con dirección antes de intentar enviarla de nuevo.';
