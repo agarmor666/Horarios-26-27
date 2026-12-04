@@ -117,8 +117,9 @@ document.addEventListener('DOMContentLoaded',()=>{
      msg.textContent='Solicitud procesada por el servicio de inscripciones. Si no ves confirmación definitiva, comprueba con dirección que figura en la lista antes de repetirla.';
    }
  });
- form.addEventListener('submit',e=>{
-   if(modo.value==='no_asisto'){
+ const NAV26_NO_ASISTO_AUTOMATICO=false; // Activar solo tras publicar el servicio Google Apps Script con la acción no_asisto.
+form.addEventListener('submit',e=>{
+   if(modo.value==='no_asisto'&&!NAV26_NO_ASISTO_AUTOMATICO){
      e.preventDefault();
      const nombre=select.value==='__otro__'?otro.value.trim():select.value;
      if(!nombre){msg.textContent='Selecciona tu nombre antes de confirmar.';return;}
