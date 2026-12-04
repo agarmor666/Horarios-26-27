@@ -289,19 +289,7 @@ if(/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(RESER
 let resEnvioPendiente=false,resConfirmacionRecibida=false;
 const resIframe=document.getElementById('resTransport');
 resIframe.addEventListener('load',()=>{if(resEnvioPendiente&&!resConfirmacionRecibida)resMsg.textContent='Esperando confirmación del registro. No repitas la solicitud mientras se comprueba.';});
-const NAV26_NO_ASISTO_AUTOMATICO=false; // Activar solo tras publicar el servicio Google Apps Script con la acción no_asisto.
 resForm.addEventListener('submit',ev=>{
- if(resModo.value==='no_asisto'&&!NAV26_NO_ASISTO_AUTOMATICO){
-  ev.preventDefault();
-  const nombre=resNombreSelect.value==='__otro__'?resOtroNombre.value.trim():resNombreSelect.value;
-  if(!nombre){resMsg.textContent='Selecciona tu nombre antes de confirmar.';return;}
-  if(!window.confirm('Esta opción es SOLO para quien nunca se apuntó. Si ya tienes reserva, pulsa Cancelar y elige «Solicitar baja». ¿Confirmas que nunca te has inscrito?')){resModo.value='baja';cambiarModoReserva();resMsg.textContent='Para anular una reserva ya realizada debes solicitar la baja, no marcar «No puedo asistir».';return;}
-  const subject='Comida de Navidad 2026 · No puedo asistir';
-  const body='Hola, confirmo que no asistiré a la comida de Navidad del 18 de diciembre.\n\nNombre: '+nombre+'\n\nGracias.';
-  resMsg.textContent='Se abrirá tu correo con el aviso preparado. Pulsa Enviar en el correo para comunicarlo a dirección. Esta acción no modifica una inscripción previa.';
-  window.location.href='mailto:antoniogarrido@bartolomeflores.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-  return;
- }
  if(resSubmit.disabled||!RESERVAS_BACKEND_URL){ev.preventDefault();return;}
  if(resNombreSelect.value==='__otro__'&&!resOtroNombre.value.trim()){ev.preventDefault();resOtroNombre.reportValidity();return;}
  if(resModo.value==='baja'){
@@ -310,7 +298,7 @@ resForm.addEventListener('submit',ev=>{
   h.value=resMotivoBaja.value;
  }
  resEnvioPendiente=true;resConfirmacionRecibida=false;
- resSubmit.disabled=true;resMsg.textContent='Enviando inscripción…';
+ resSubmit.disabled=true;resMsg.textContent='Guardando tu respuesta…';
  setTimeout(()=>{if(resEnvioPendiente&&!resConfirmacionRecibida){resMsg.textContent='⚠️ No hemos podido confirmar que la solicitud se haya registrado. No la repitas todavía: consulta con dirección para evitar duplicados.';resEnvioPendiente=false;resSubmit.disabled=false;}},15000);
 });
 window.addEventListener('message',ev=>{
