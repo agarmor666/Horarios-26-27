@@ -93,7 +93,8 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:.88rem;background:
 <form id="resForm" method="POST" target="resTransport">
 <div class="res-field"><label for="resNombre">Nombre y apellidos *</label><select id="resNombre" name="nombre" required><option value="">Selecciona tu nombre…</option></select></div>
 <div class="res-field" id="resOtroWrap" hidden><label for="resOtroNombre">Nombre y apellidos (Otros) *</label><input id="resOtroNombre" maxlength="120" placeholder="Escribe tu nombre completo" autocomplete="name" disabled></div>
-<div class="res-field"><label for="resModo">¿Qué quieres hacer?</label><select id="resModo"><option value="alta">Apuntarme a la comida</option><option value="pago">Ya estoy inscrito: avisar que he entregado 46 € a Nila</option><option value="baja">Ya estoy inscrito: solicitar baja por causa sobrevenida</option><option value="no_asisto">No puedo asistir · Confirmarlo a dirección</option></select></div>
+<div class="res-field"><label for="resModo">¿Qué quieres hacer?</label><select id="resModo"><option value="alta">Apuntarme a la comida</option><option value="pago">Ya estoy inscrito: avisar que he entregado 46 € a Nila</option><option value="baja">Ya estoy inscrito: solicitar baja por causa sobrevenida</option><option value="no_asisto">No puedo asistir (solo si NO me he inscrito)</option></select></div>
+<div id="resNoAsistoAviso" class="notice" hidden><strong>Importante:</strong> esta opción es únicamente para quienes <strong>nunca se han inscrito</strong>. Si ya tienes una reserva, debes elegir <strong>«Solicitar baja por causa sobrevenida»</strong>. Las dos gestiones son diferentes.</div>
 <div id="resBajaNota" class="res-field" hidden><label for="resMotivoBaja">Motivo de baja (opcional, sin datos médicos)</label><textarea id="resMotivoBaja" maxlength="280" rows="2" placeholder="Breve explicación si deseas añadirla"></textarea></div>
 <div class="res-field"><label for="resPlato">Plato principal *</label><select id="resPlato" name="plato" required><option value="">Selecciona tu plato…</option><option value="Bacalao, beurre blanc y bilbaína">Bacalao, beurre blanc y bilbaína</option><option value="Pluma de cerdo ibérico marinada en miso">Pluma de cerdo ibérico marinada en miso</option><option value="Necesito una alternativa">Necesito una alternativa</option></select></div>
 <div class="res-field"><label for="resDetalle">¿Alguna alergia, intolerancia o adaptación alimentaria? (opcional)</label><textarea id="resDetalle" name="detalle" maxlength="500" rows="2" placeholder="Indica solamente los alimentos a evitar o la adaptación necesaria"></textarea></div>
@@ -271,6 +272,7 @@ function cambiarModoReserva(){
  resPlatoSelect.closest('.res-field').hidden=!alta;
  resDetalleCampo.closest('.res-field').hidden=!alta;
  resBajaNota.hidden=!baja;
+ document.getElementById('resNoAsistoAviso').hidden=resModo.value!=='no_asisto';
  resPlatoSelect.required=alta;resPlatoSelect.disabled=!alta;resDetalleCampo.disabled=!alta;
  const boton=document.getElementById('resSubmit');
  boton.textContent=alta?'Apuntarme':baja?'Solicitar baja':resModo.value==='no_asisto'?'Confirmar que no asistiré':'Avisar que he entregado el dinero';
@@ -292,6 +294,7 @@ resForm.addEventListener('submit',ev=>{
   ev.preventDefault();
   const nombre=resNombreSelect.value==='__otro__'?resOtroNombre.value.trim():resNombreSelect.value;
   if(!nombre){resMsg.textContent='Selecciona tu nombre antes de confirmar.';return;}
+  if(!window.confirm('Esta opción es SOLO para quien nunca se apuntó. Si ya tienes reserva, pulsa Cancelar y elige «Solicitar baja». ¿Confirmas que nunca te has inscrito?')){resModo.value='baja';cambiarModoReserva();resMsg.textContent='Para anular una reserva ya realizada debes solicitar la baja, no marcar «No puedo asistir».';return;}
   const subject='Comida de Navidad 2026 · No puedo asistir';
   const body='Hola, confirmo que no asistiré a la comida de Navidad del 18 de diciembre.\n\nNombre: '+nombre+'\n\nGracias.';
   resMsg.textContent='Se abrirá tu correo con el aviso preparado. Pulsa Enviar en el correo para comunicarlo a dirección. Esta acción no modifica una inscripción previa.';
