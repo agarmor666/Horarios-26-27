@@ -289,8 +289,9 @@ if(/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(RESER
 let resEnvioPendiente=false,resConfirmacionRecibida=false;
 const resIframe=document.getElementById('resTransport');
 resIframe.addEventListener('load',()=>{if(resEnvioPendiente&&!resConfirmacionRecibida)resMsg.textContent='Esperando confirmación del registro. No repitas la solicitud mientras se comprueba.';});
+const NAV26_NO_ASISTO_AUTOMATICO=false; // Activar solo tras publicar el servicio Google Apps Script con la acción no_asisto.
 resForm.addEventListener('submit',ev=>{
- if(resModo.value==='no_asisto'){
+ if(resModo.value==='no_asisto'&&!NAV26_NO_ASISTO_AUTOMATICO){
   ev.preventDefault();
   const nombre=resNombreSelect.value==='__otro__'?resOtroNombre.value.trim():resNombreSelect.value;
   if(!nombre){resMsg.textContent='Selecciona tu nombre antes de confirmar.';return;}
