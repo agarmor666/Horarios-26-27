@@ -13,7 +13,7 @@ const PREMIOS = {
   "Flores Ortega, Juana del Pilar",
   "García Arnau, Mireia",
   "García Piñero, Isabel María",
-  "García Plaza, Ana Isabel",
+  "Martínez Plaza, Ana Isabel",
   "Garrido Morales, Antonio Jesús",
   "González Carrillo, Francisco",
   "González Sanz, Nuria",
