@@ -22,3 +22,8 @@ window.COMPROMISOS_DATOS = {
     '6º C':['Alconchel Vázquez Carlos','Martínez Guerrero Isabel Mª','Ramos Muñoz, Patricia','Vedia Salinas Cristina','Velázquez Peramos, María de la Cabeza','Yanguez López-Cano Rafael']
   }
 };
+// Docente disponible para suscribir compromisos de cualquier grupo, sin asignarle horario.
+Object.values(window.COMPROMISOS_DATOS.teachersByGroup).forEach(list => {
+  if (!list.includes('Fernández Soler, Carmen')) list.push('Fernández Soler, Carmen');
+  list.sort((a,b)=>a.localeCompare(b,'es'));
+});
