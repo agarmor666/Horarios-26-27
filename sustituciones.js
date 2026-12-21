@@ -27,7 +27,6 @@
     // Variantes históricas que no deben crear entradas duplicadas.
     const extraAliases={'Vedia Salinas, Carmen Cristín':'Vedia Salinas, Carmen Cristina','Jiménez Torres, María Jose':'Jiménez Torres, María José'};
     existing.forEach(n=>{if(extraAliases[n])add(extraAliases[n],[n]);else add(n)});
-    add('Arenas Romancilla');
     H.t.forEach(n=>{if(n==='Orientación')return;add(n)});
     const people=[...staff.values()].sort((a,b)=>a.name.localeCompare(b.name,'es'));
     const rosterOpts='<option value="">Seleccionar docente…</option>'+people.map(p=>option(p.name)).join('')+option('__otro__','Otro docente (escribir nombre)');
